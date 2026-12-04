@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow — Personal Task Dashboard</title>
+<style>
+:root{color-scheme:light;--bg:#f5f7fb;--panel:#fff;--panel2:#f0f3f8;--text:#172033;--muted:#718096;--line:#e4e9f1;--accent:#635bff;--accent2:#5148e5;--green:#159b72;--red:#d65353;--shadow:0 12px 35px rgba(30,45,75,.07)}
+[data-theme="dark"]{color-scheme:dark;--bg:#0e1220;--panel:#171d2d;--panel2:#20283a;--text:#edf1fa;--muted:#9ba8bd;--line:#2c3549;--accent:#918bff;--accent2:#aaa5ff;--green:#40c69a;--red:#ff7777;--shadow:0 12px 35px rgba(0,0,0,.22)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;transition:background .2s,color .2s}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1180px;margin:auto;padding:28px 22px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:30px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:var(--accent);color:white;display:grid;place-items:center;font-weight:800;font-size:20px}.brand h1{font-size:19px;margin:0;letter-spacing:-.5px}.brand p{margin:1px 0 0;color:var(--muted);font-size:12px}.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:9px 13px;font-weight:600;font-size:13px;display:inline-flex;gap:7px;align-items:center}.btn:hover{border-color:var(--accent);color:var(--accent)}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.primary:hover{background:var(--accent2)}.btn.icon{width:39px;height:39px;justify-content:center;padding:0;font-size:17px}
+h2{font-size:24px;letter-spacing:-.8px;margin:0 0 5px}.sub{color:var(--muted);margin:0}.intro{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px;gap:16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}.stat{padding:17px 18px}.stat .label{color:var(--muted);font-size:12px;font-weight:600}.stat .num{font-size:27px;font-weight:750;letter-spacing:-1px;margin-top:4px}.stat .hint{font-size:11px;color:var(--muted);margin-top:2px}
+.layout{display:grid;grid-template-columns: minmax(280px,.85fr) minmax(0,1.6fr);gap:17px;align-items:start}.panel{padding:20px}.panel h3{margin:0 0 16px;font-size:15px;letter-spacing:-.2px}.field{margin-bottom:13px}.field label{display:block;font-size:12px;font-weight:650;color:var(--muted);margin-bottom:6px}.field input,.field select,.search{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 11px;outline:none}.field input:focus,.field select:focus,.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hidden{display:none!important}.form-foot{display:flex;gap:9px;margin-top:17px}.form-foot button{flex:1;justify-content:center}.list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.list-head h3{margin:0}.search{max-width:210px;padding:8px 10px;font-size:13px}.filters{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}.filter{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:20px;padding:6px 11px;font-size:12px}.filter.active{background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--line));font-weight:700}
+.task{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}.task:last-child{border-bottom:0}.check{width:20px;height:20px;accent-color:var(--accent);flex:none}.task-main{min-width:0;flex:1}.task-name{font-weight:650;overflow-wrap:anywhere}.task-meta{font-size:11px;color:var(--muted);margin-top:2px}.task.done .task-name{text-decoration:line-through;color:var(--muted)}.task-actions{display:flex;gap:5px}.tiny{border:0;background:transparent;color:var(--muted);padding:6px;border-radius:7px}.tiny:hover{background:var(--panel2);color:var(--text)}.empty{text-align:center;padding:38px 10px;color:var(--muted)}.empty strong{display:block;color:var(--text);margin-bottom:4px}
+.progress-wrap{height:7px;background:var(--panel2);border-radius:9px;overflow:hidden;margin-top:12px}.progress{height:100%;background:var(--green);border-radius:9px;transition:width .2s}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--panel);padding:10px 15px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}.toast.show{opacity:1}
+.note{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5}
+.analytics{margin:0 0 18px}.analytics-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.analytics-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.chart-title{font-size:13px;font-weight:700;margin-bottom:3px}.chart-sub{font-size:11px;color:var(--muted);margin-bottom:10px}.chart-card canvas{width:100%;height:190px;display:block}.chart-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--accent)}
+.bulk-box{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.bulk-box textarea{width:100%;min-height:105px;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 11px;font:13px/1.5 inherit;outline:none}.bulk-box textarea:focus{border-color:var(--accent)}.bulk-help{font-size:11px;color:var(--muted);margin:5px 0 11px}.bulk-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bulk-controls select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;font-size:12px}
+@media(max-width:800px){.analytics-grid{grid-template-columns:1fr}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.app{padding:18px 13px 45px}header{align-items:flex-start}.brand p{display:none}.actions .btn span{display:none}.intro{align-items:flex-start;flex-direction:column}.stats{gap:9px}.stat{padding:13px}.stat .num{font-size:23px}.panel{padding:15px}.list-head{align-items:flex-start;flex-direction:column}.search{max-width:none}.task{gap:9px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">✓</div><div><h1>TaskFlow</h1><p>Your routines, made visible.</p></div></div>
+ <div class="actions">
+  <button class="btn" id="exportBtn">↓ <span>Export JSON</span></button>
+  <button class="btn" id="importBtn">↑ <span>Import JSON</span></button>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+  <button class="btn icon" id="themeBtn" aria-label="Toggle theme" title="Toggle light/dark mode">☾</button>
+ </div>
+</header>
+<section class="intro"><div><h2>Dashboard</h2><p class="sub" id="todayLabel"></p></div><div style="min-width:160px"><div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:var(--muted)">Today's progress</span><strong id="progressText">0%</strong></div><div class="progress-wrap"><div class="progress" id="progressBar" style="width:0%"></div></div></div></section>
+<section class="stats">
+ <div class="stat"><div class="label">ACTIVE TASKS</div><div class="num" id="activeCount">0</div><div class="hint">Currently in your routine</div></div>
+ <div class="stat"><div class="label">DUE TODAY</div><div class="num" id="dueCount">0</div><div class="hint">Tasks scheduled for today</div></div>
+ <div class="stat"><div class="label">COMPLETED TODAY</div><div class="num" id="doneCount">0</div><div class="hint">Nice work. Keep going.</div></div>
+ <div class="stat"><div class="label">REMAINING</div><div class="num" id="remainingCount">0</div><div class="hint">Still to do today</div></div>
+</section>
+<section class="analytics">
+ <div class="analytics-head"><div><h3 style="margin:0">Insights & analytics</h3><p class="sub" style="font-size:12px">Your task activity at a glance</p></div><span class="sub" style="font-size:11px">Last 7 days</span></div>
+ <div class="analytics-grid">
+  <div class="chart-card"><div class="chart-title">Completion activity</div><div class="chart-sub">Tasks completed each day</div><canvas id="activityChart" aria-label="Task completion activity chart"></canvas></div>
+  <div class="chart-card"><div class="chart-title">Task schedule mix</div><div class="chart-sub">How your tasks are configured</div><canvas id="scheduleChart" aria-label="Task schedule distribution chart"></canvas><div class="chart-legend" id="scheduleLegend"></div></div>
+ </div>
+</section>
+<main class="layout">
+ <section class="panel">
+  <h3 id="formTitle">＋ Add a task</h3>
+  <form id="taskForm">
+   <div class="field"><label for="taskName">TASK NAME</label><input id="taskName" maxlength="100" placeholder="e.g. Read for 20 minutes" required></div>
+   <div class="field"><label for="repeatType">REPEAT</label><select id="repeatType"><option value="daily">Daily</option><option value="specific">Specific weekdays</option><option value="every">Every X days</option><option value="once">One time</option></select></div>
+   <div class="field hidden" id="weekField"><label>WEEKDAYS</label><div style="display:flex;gap:6px;flex-wrap:wrap" id="weekdays"></div></div>
+   <div class="row2 hidden" id="intervalFields">
+    <div class="field"><label for="interval">EVERY X DAYS</label><input id="interval" type="number" min="2" max="365" value="2"></div>
+    <div class="field"><label for="startDate">START DATE</label><input id="startDate" type="date"></div>
+   </div>
+   <div class="field hidden" id="onceField"><label for="dueDate">DUE DATE</label><input id="dueDate" type="date"></div>
+   <div class="field"><label for="category">CATEGORY (OPTIONAL)</label><input id="category" maxlength="30" placeholder="e.g. Study, Health, Work"></div>
+   <div class="form-foot"><button class="btn primary" type="submit" id="saveBtn">Add task</button><button class="btn hidden" type="button" id="cancelEdit">Cancel</button></div>
+  </form>
+  <p class="note">Tasks are saved in this browser. Export a JSON backup to move your data to another device or browser.</p>
+  <div class="bulk-box">
+   <h3 style="margin-bottom:5px">＋ Mass add tasks</h3>
+   <div class="bulk-help">Enter one task per line. The selected schedule below will apply to every task.</div>
+   <textarea id="bulkNames" placeholder="Revise JavaScript&#10;Solve 5 DSA problems&#10;Read 10 pages"></textarea>
+   <div class="bulk-controls">
+    <select id="bulkRepeat"><option value="daily">Daily</option><option value="specific">Specific weekdays</option><option value="every">Every X days</option><option value="once">One time</option></select>
+    <input id="bulkInterval" type="number" min="2" max="365" value="2" title="Every X days" style="width:76px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;font-size:12px">
+    <button class="btn primary" type="button" id="bulkAdd">Add all</button>
+   </div>
+   <div class="bulk-help" id="bulkCount">0 tasks ready to add</div>
+  </div>
+ </section>
+ <section class="panel">
+  <div class="list-head"><h3>Your tasks</h3><input class="search" id="search" placeholder="Search tasks…"></div>
+  <div class="filters"><button class="filter active" data-filter="today">Today</button><button class="filter" data-filter="all">All tasks</button><button class="filter" data-filter="done">Completed today</button></div>
+  <div id="taskList"></div>
+ </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dateObj=s=>new Date(s+'T00:00:00');
+const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let tasks=JSON.parse(localStorage.getItem('taskflow.tasks')||'[]'), filter='today', editing=null;
+let completions=JSON.parse(localStorage.getItem('taskflow.completions')||'{}');
+let theme=localStorage.getItem('taskflow.theme')||'light';
+document.documentElement.dataset.theme=theme;$('themeBtn').textContent=theme==='dark'?'☀':'☾';
+$('todayLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+$('startDate').value=today();$('dueDate').value=today();
+$('weekdays').innerHTML=days.map((d,i)=>`<label style="font-size:12px;color:var(--text);display:flex;align-items:center;gap:3px;border:1px solid var(--line);padding:6px 8px;border-radius:8px"><input type="checkbox" value="${i}" class="weekday" ${i>0&&i<6?'checked':''}>${d}</label>`).join('');
+function save(){localStorage.setItem('taskflow.tasks',JSON.stringify(tasks));localStorage.setItem('taskflow.completions',JSON.stringify(completions));render()}
+function isDue(t,day=today()){
+ if(t.type==='daily')return true;
+ if(t.type==='specific')return (t.weekdays||[]).includes(dateObj(day).getDay());
+ if(t.type==='once')return t.dueDate===day;
+ if(t.type==='every'){const start=dateObj(t.startDate||t.created.slice(0,10)),diff=Math.floor((dateObj(day)-start)/86400000);return diff>=0&&diff%Number(t.interval)===0}
+ return false;
+}
+function isDone(id,day=today()){return !!completions[day]?.includes(id)}
+function toggleDone(id){const d=today();completions[d]??=[];completions[d]=completions[d].includes(id)?completions[d].filter(x=>x!==id):[...completions[d],id];save()}
+function render(){
+ const due=tasks.filter(t=>isDue(t));const done=due.filter(t=>isDone(t.id));const pct=due.length?Math.round(done.length/due.length*100):0;
+ $('activeCount').textContent=tasks.length;$('dueCount').textContent=due.length;$('doneCount').textContent=done.length;$('remainingCount').textContent=due.length-done.length;$('progressText').textContent=pct+'%';$('progressBar').style.width=pct+'%';
+ const q=$('search').value.toLowerCase();
+ let shown=tasks.filter(t=>(t.name+' '+(t.category||'')).toLowerCase().includes(q));
+ if(filter==='today')shown=shown.filter(t=>isDue(t));
+ if(filter==='done')shown=shown.filter(t=>isDue(t)&&isDone(t.id));
+ shown.sort((a,b)=>Number(isDone(a.id))-Number(isDone(b.id))||a.name.localeCompare(b.name));
+ $('taskList').innerHTML=shown.length?shown.map(t=>{const dueNow=isDue(t),doneNow=isDone(t.id);return `<div class="task ${doneNow?'done':''}"><input class="check" type="checkbox" ${doneNow?'checked':''} ${dueNow?'':'disabled'} aria-label="Mark ${esc(t.name)} complete" onchange="toggleDone('${t.id}')"><div class="task-main"><div class="task-name">${esc(t.name)}</div><div class="task-meta">${esc(repeatLabel(t))}${t.category?' · '+esc(t.category):''}${!dueNow?' · Not due today':''}</div></div><div class="task-actions"><button class="tiny" title="Edit" onclick="editTask('${t.id}')">✎</button><button class="tiny" title="Delete" onclick="deleteTask('${t.id}')">×</button></div></div>`}).join(''):`<div class="empty"><strong>${filter==='today'?'Nothing due today':'No tasks found'}</strong>${filter==='today'?'Add a task or enjoy the breathing room.':'Add a task to get started.'}</div>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function repeatLabel(t){if(t.type==='daily')return 'Every day';if(t.type==='specific')return 'Every '+(t.weekdays||[]).map(x=>days[x]).join(', ');if(t.type==='every')return `Every ${t.interval} days`;return 'One time · '+t.dueDate}
+function resetForm(){editing=null;$('taskForm').reset();$('startDate').value=today();$('dueDate').value=today();$('formTitle').textContent='＋ Add a task';$('saveBtn').textContent='Add task';$('cancelEdit').classList.add('hidden');updateFields()}
+function updateFields(){const v=$('repeatType').value;$('weekField').classList.toggle('hidden',v!=='specific');$('intervalFields').classList.toggle('hidden',v!=='every');$('onceField').classList.toggle('hidden',v!=='once')}
+$('repeatType').addEventListener('change',updateFields);
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();const name=$('taskName').value.trim();if(!name)return;const type=$('repeatType').value;const data={name,type,category:$('category').value.trim()};if(type==='specific'){data.weekdays=[...document.querySelectorAll('.weekday:checked')].map(x=>Number(x.value));if(!data.weekdays.length){toast('Choose at least one weekday');return}}if(type==='every'){data.interval=Math.max(2,Math.min(365,Number($('interval').value)||2));data.startDate=$('startDate').value||today()}if(type==='once')data.dueDate=$('dueDate').value||today();
+ if(editing){tasks=tasks.map(t=>t.id===editing?{...t,...data}:t)}else tasks.push({id:crypto.randomUUID(),...data,created:new Date().toISOString()});save();resetForm();toast(editing?'Task updated':'Task added')});
+window.editTask=id=>{const t=tasks.find(x=>x.id===id);if(!t)return;editing=id;$('taskName').value=t.name;$('repeatType').value=t.type;$('category').value=t.category||'';$('interval').value=t.interval||2;$('startDate').value=t.startDate||today();$('dueDate').value=t.dueDate||today();document.querySelectorAll('.weekday').forEach(x=>x.checked=(t.weekdays||[]).includes(Number(x.value)));$('formTitle').textContent='✎ Edit task';$('saveBtn').textContent='Save changes';$('cancelEdit').classList.remove('hidden');updateFields();window.scrollTo({top:0,behavior:'smooth'})};
+window.deleteTask=id=>{if(!confirm('Delete this task? Its completion history will remain in your backup.'))return;tasks=tasks.filter(t=>t.id!==id);save();if(editing===id)resetForm();toast('Task deleted')};
+$('cancelEdit').onclick=resetForm;
+document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('search').addEventListener('input',render);
+$('themeBtn').onclick=()=>{theme=theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;$('themeBtn').textContent=theme==='dark'?'☀':'☾';localStorage.setItem('taskflow.theme',theme)};
+$('exportBtn').onclick=()=>{const payload={app:'TaskFlow',version:1,exportedAt:new Date().toISOString(),tasks,completions};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`taskflow-backup-${today()}.json`;a.click();URL.revokeObjectURL(a.href);toast('JSON backup exported')};
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data.tasks)||!data.completions||typeof data.completions!=='object')throw Error('Invalid format');if(!confirm(`Import ${data.tasks.length} tasks? This replaces your current tasks and completion history.`))return;tasks=data.tasks;completions=data.completions;save();toast('Backup imported successfully')}catch(err){alert('Could not import this file. Choose a valid TaskFlow JSON backup.')}finally{e.target.value=''}};
+let toastTimer;function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+
+function drawCharts(){
+ const activity=$('activityChart'),mix=$('scheduleChart');if(!activity||!mix)return;
+ const css=getComputedStyle(document.documentElement),accent=css.getPropertyValue('--accent').trim(),green=css.getPropertyValue('--green').trim(),muted=css.getPropertyValue('--muted').trim(),line=css.getPropertyValue('--line').trim(),textColor=css.getPropertyValue('--text').trim();
+ const setup=(canvas)=>{const dpr=window.devicePixelRatio||1,rect=canvas.getBoundingClientRect();canvas.width=Math.max(1,rect.width*dpr);canvas.height=Math.max(1,190*dpr);const c=canvas.getContext('2d');c.scale(dpr,dpr);return {c,w:rect.width,h:190}};
+ // Seven-day completion bar chart.
+ {const {c,w,h}=setup(activity),pad={l:25,r:8,t:12,b:27},values=[],labels=[];
+  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;values.push((completions[key]||[]).length);labels.push(d.toLocaleDateString(undefined,{weekday:'short'}))}
+  const max=Math.max(4,...values),plotH=h-pad.t-pad.b,plotW=w-pad.l-pad.r;c.font='10px system-ui';c.strokeStyle=line;c.fillStyle=muted;c.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+plotH*i/4;c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();c.fillText(String(Math.round(max*(4-i)/4)),2,y+3)}
+  const slot=plotW/7,bw=Math.min(25,slot*.55);values.forEach((v,i)=>{const bh=v/max*plotH,x=pad.l+i*slot+(slot-bw)/2,y=pad.t+plotH-bh;c.fillStyle=accent;c.beginPath();c.roundRect(x,y,bw,Math.max(2,bh),4);c.fill();c.fillStyle=muted;c.textAlign='center';c.fillText(labels[i],x+bw/2,h-8);if(v){c.fillStyle=textColor;c.fillText(String(v),x+bw/2,Math.max(9,y-5))}});
+ }
+ // Schedule doughnut.
+ {const {c,w,h}=setup(mix),types=['daily','specific','every','once'],labels=['Daily','Weekdays','Every X days','One time'],counts=types.map(t=>tasks.filter(x=>x.type===t).length),total=counts.reduce((a,b)=>a+b,0),colors=[accent,green,'#e5a84b','#8b9bb4'];const cx=Math.min(w*.38,105),cy=91,r=66,inner=42;
+  let angle=-Math.PI/2;c.lineWidth=r-inner;c.lineCap='butt';
+  if(!total){c.strokeStyle=line;c.beginPath();c.arc(cx,cy,(r+inner)/2,0,Math.PI*2);c.stroke()}
+  else counts.forEach((v,i)=>{if(!v)return;const next=angle+v/total*Math.PI*2;c.strokeStyle=colors[i];c.beginPath();c.arc(cx,cy,(r+inner)/2,angle,next);c.stroke();angle=next});
+  c.fillStyle=textColor;c.textAlign='center';c.font='700 21px system-ui';c.fillText(String(total),cx,cy+4);c.font='10px system-ui';c.fillStyle=muted;c.fillText('tasks',cx,cy+19);
+  $('scheduleLegend').innerHTML=labels.map((l,i)=>`<span><i class="legend-dot" style="background:${colors[i]}"></i>${l} ${counts[i]}</span>`).join('');
+ }
+}
+const bulkNames=$('bulkNames');
+bulkNames.addEventListener('input',()=>{const n=bulkNames.value.split('\n').map(x=>x.trim()).filter(Boolean).length;$('bulkCount').textContent=`${n} task${n===1?'':'s'} ready to add`});
+$('bulkRepeat').addEventListener('change',()=>{$('bulkInterval').style.display=$('bulkRepeat').value==='every'?'block':'none'});
+$('bulkAdd').onclick=()=>{const names=[...new Set(bulkNames.value.split('\n').map(x=>x.trim()).filter(Boolean))];if(!names.length){toast('Enter at least one task name');return}const type=$('bulkRepeat').value;const extra={};if(type==='every'){extra.interval=Math.max(2,Math.min(365,Number($('bulkInterval').value)||2));extra.startDate=today()}if(type==='specific'){extra.weekdays=[1,2,3,4,5];}if(type==='once')extra.dueDate=today();const stamp=new Date().toISOString();names.forEach(name=>tasks.push({id:crypto.randomUUID(),name,type,category:'',created:stamp,...extra}));save();bulkNames.value='';$('bulkCount').textContent='0 tasks ready to add';toast(`${names.length} task${names.length===1?'':'s'} added`)};
+const originalRender=render;
+render=function(){originalRender();drawCharts()};
+window.addEventListener('resize',()=>drawCharts());
+render();
+</script>
+</body></html>
