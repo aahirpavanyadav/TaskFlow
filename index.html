@@ -20,6 +20,8 @@ h2{font-size:24px;letter-spacing:-.8px;margin:0 0 5px}.sub{color:var(--muted);ma
 .note{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5}
 .analytics{margin:0 0 18px}.analytics-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.analytics-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.chart-title{font-size:13px;font-weight:700;margin-bottom:3px}.chart-sub{font-size:11px;color:var(--muted);margin-bottom:10px}.chart-card canvas{width:100%;height:190px;display:block}.chart-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:var(--accent)}
 .bulk-box{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}.bulk-box textarea{width:100%;min-height:105px;resize:vertical;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 11px;font:13px/1.5 inherit;outline:none}.bulk-box textarea:focus{border-color:var(--accent)}.bulk-help{font-size:11px;color:var(--muted);margin:5px 0 11px}.bulk-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.bulk-controls select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;font-size:12px}
+.tracker{margin:0 0 20px}.tracker-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}.tracker-top h3{margin:0}.tracker-top select{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px 11px}.life-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.life-stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px}.life-stat span{font-size:11px;color:var(--muted);font-weight:650}.life-stat strong{display:block;font-size:23px;letter-spacing:-.7px;margin-top:4px}.tracker-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.heatmap-card,.history-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}.heatmap{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,11px);grid-auto-columns:11px;gap:4px;overflow-x:auto;padding:6px 0 10px}.heat-cell{width:11px;height:11px;border-radius:3px;background:var(--panel2)}.heat-legend{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:10px;color:var(--muted)}.history-list{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}.history-row{padding:9px 0;border-bottom:1px solid var(--line);font-size:12px;display:flex;justify-content:space-between;gap:8px}.history-row span{color:var(--muted)}.history-row strong{font-variant-numeric:tabular-nums}.table-scroll{overflow-x:auto}.tracker-table{width:100%;border-collapse:collapse;font-size:12px}.tracker-table th,.tracker-table td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.tracker-table th{color:var(--muted);font-weight:650}.tracker-table td:last-child,.tracker-table th:last-child{text-align:right}
+@media(max-width:800px){.life-stats{grid-template-columns:repeat(2,1fr)}.tracker-grid{grid-template-columns:1fr}.history-list{grid-template-columns:1fr}}
 @media(max-width:800px){.analytics-grid{grid-template-columns:1fr}}
 @media(max-width:800px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:480px){.app{padding:18px 13px 45px}header{align-items:flex-start}.brand p{display:none}.actions .btn span{display:none}.intro{align-items:flex-start;flex-direction:column}.stats{gap:9px}.stat{padding:13px}.stat .num{font-size:23px}.panel{padding:15px}.list-head{align-items:flex-start;flex-direction:column}.search{max-width:none}.task{gap:9px}}
 </style>
@@ -42,12 +44,23 @@ h2{font-size:24px;letter-spacing:-.8px;margin:0 0 5px}.sub{color:var(--muted);ma
  <div class="stat"><div class="label">COMPLETED TODAY</div><div class="num" id="doneCount">0</div><div class="hint">Nice work. Keep going.</div></div>
  <div class="stat"><div class="label">REMAINING</div><div class="num" id="remainingCount">0</div><div class="hint">Still to do today</div></div>
 </section>
-<section class="analytics">
- <div class="analytics-head"><div><h3 style="margin:0">Insights & analytics</h3><p class="sub" style="font-size:12px">Your task activity at a glance</p></div><span class="sub" style="font-size:11px">Last 7 days</span></div>
- <div class="analytics-grid">
-  <div class="chart-card"><div class="chart-title">Completion activity</div><div class="chart-sub">Tasks completed each day</div><canvas id="activityChart" aria-label="Task completion activity chart"></canvas></div>
-  <div class="chart-card"><div class="chart-title">Task schedule mix</div><div class="chart-sub">How your tasks are configured</div><canvas id="scheduleChart" aria-label="Task schedule distribution chart"></canvas><div class="chart-legend" id="scheduleLegend"></div></div>
+<section class="tracker">
+ <div class="tracker-top"><div><h3>📈 Productivity tracker</h3><p class="sub" style="font-size:12px">Your saved history, from the first completion to today</p></div>
+  <select id="historyRange" aria-label="Analytics date range"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last 12 months</option><option value="all">All time</option></select>
  </div>
+ <div class="life-stats">
+  <div class="life-stat"><span>LIFETIME COMPLETIONS</span><strong id="lifeCompleted">0</strong></div>
+  <div class="life-stat"><span>COMPLETION RATE</span><strong id="lifeRate">0%</strong></div>
+  <div class="life-stat"><span>CURRENT STREAK</span><strong id="currentStreak">0 days</strong></div>
+  <div class="life-stat"><span>BEST STREAK</span><strong id="bestStreak">0 days</strong></div>
+ </div>
+ <div class="tracker-grid">
+  <div class="chart-card"><div class="chart-title">Completion trend</div><div class="chart-sub" id="trendSubtitle">Tasks completed over time</div><canvas id="activityChart" aria-label="Historical task completion chart"></canvas></div>
+  <div class="chart-card"><div class="chart-title">Task schedule mix</div><div class="chart-sub">Current tasks by schedule</div><canvas id="scheduleChart" aria-label="Task schedule distribution chart"></canvas><div class="chart-legend" id="scheduleLegend"></div></div>
+ </div>
+ <div class="heatmap-card"><div class="chart-title">Activity calendar</div><div class="chart-sub">Your completion history across the last 12 months. Hover or tap a day to inspect its count.</div><div class="heatmap" id="activityHeatmap"></div><div class="heat-legend">Less <i class="heat-cell"></i><i class="heat-cell" style="background:#b8b3ff"></i><i class="heat-cell" style="background:#827aff"></i><i class="heat-cell" style="background:var(--accent)"></i> More</div></div>
+ <div class="history-card"><div class="chart-title">Task performance</div><div class="chart-sub">Lifetime completion counts for your current tasks</div><div class="table-scroll"><table class="tracker-table"><thead><tr><th>Task</th><th>Schedule</th><th>Completed</th><th>Category</th></tr></thead><tbody id="taskPerformance"></tbody></table></div></div>
+ <div class="history-card"><div class="chart-title">Recent activity log</div><div class="chart-sub">Completion events saved by date</div><div class="history-list" id="activityLog"></div></div>
 </section>
 <main class="layout">
  <section class="panel">
@@ -135,32 +148,63 @@ $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data.tasks)||!data.completions||typeof data.completions!=='object')throw Error('Invalid format');if(!confirm(`Import ${data.tasks.length} tasks? This replaces your current tasks and completion history.`))return;tasks=data.tasks;completions=data.completions;save();toast('Backup imported successfully')}catch(err){alert('Could not import this file. Choose a valid TaskFlow JSON backup.')}finally{e.target.value=''}};
 let toastTimer;function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 
+
+function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function dayCount(key){return (completions[key]||[]).length}
+function allCompletionDays(){return Object.keys(completions).filter(k=>dayCount(k)>0).sort()}
+function streakStats(){
+ const keys=allCompletionDays(),set=new Set(keys);let best=0,run=0,prev=null;
+ keys.forEach(k=>{const d=dateObj(k);if(prev&&Math.round((d-prev)/86400000)===1)run++;else run=1;best=Math.max(best,run);prev=d});
+ let current=0,d=dateObj(today());if(!set.has(dateKey(d)))d.setDate(d.getDate()-1);
+ while(set.has(dateKey(d))){current++;d.setDate(d.getDate()-1)}
+ return {best,current};
+}
+function lifetimeRate(){
+ let dueTotal=0,doneTotal=0,now=today();
+ tasks.forEach(t=>{const begin=(t.created||now).slice(0,10);let d=dateObj(begin),end=dateObj(now);for(;d<=end;d.setDate(d.getDate()+1)){const k=dateKey(d);if(isDue(t,k)){dueTotal++;if((completions[k]||[]).includes(t.id))doneTotal++}}});
+ return dueTotal?Math.round(doneTotal/dueTotal*100):0;
+}
+function renderLifetime(){
+ const total=Object.values(completions).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0),st=streakStats();
+ $('lifeCompleted').textContent=total.toLocaleString();$('lifeRate').textContent=lifetimeRate()+'%';$('currentStreak').textContent=st.current+' days';$('bestStreak').textContent=st.best+' days';
+ const perf=tasks.map(t=>({t,count:Object.values(completions).reduce((n,a)=>n+(Array.isArray(a)&&a.includes(t.id)?1:0),0)})).sort((a,b)=>b.count-a.count);
+ $('taskPerformance').innerHTML=perf.length?perf.map(({t,count})=>`<tr><td>${esc(t.name)}</td><td>${esc(repeatLabel(t))}</td><td><strong>${count}</strong></td><td>${esc(t.category||'—')}</td></tr>`).join(''):'<tr><td colspan="4" style="color:var(--muted)">No tasks to report yet.</td></tr>';
+ const dates=allCompletionDays().reverse().slice(0,12);
+ $('activityLog').innerHTML=dates.length?dates.map(k=>{const ids=completions[k]||[];return `<div class="history-row"><span>${dateObj(k).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}</span><strong>${ids.length} completed</strong></div>`}).join(''):'<div class="sub">Your completed tasks will appear here.</div>';
+}
 function drawCharts(){
  const activity=$('activityChart'),mix=$('scheduleChart');if(!activity||!mix)return;
  const css=getComputedStyle(document.documentElement),accent=css.getPropertyValue('--accent').trim(),green=css.getPropertyValue('--green').trim(),muted=css.getPropertyValue('--muted').trim(),line=css.getPropertyValue('--line').trim(),textColor=css.getPropertyValue('--text').trim();
  const setup=(canvas)=>{const dpr=window.devicePixelRatio||1,rect=canvas.getBoundingClientRect();canvas.width=Math.max(1,rect.width*dpr);canvas.height=Math.max(1,190*dpr);const c=canvas.getContext('2d');c.scale(dpr,dpr);return {c,w:rect.width,h:190}};
- // Seven-day completion bar chart.
- {const {c,w,h}=setup(activity),pad={l:25,r:8,t:12,b:27},values=[],labels=[];
-  for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;values.push((completions[key]||[]).length);labels.push(d.toLocaleDateString(undefined,{weekday:'short'}))}
-  const max=Math.max(4,...values),plotH=h-pad.t-pad.b,plotW=w-pad.l-pad.r;c.font='10px system-ui';c.strokeStyle=line;c.fillStyle=muted;c.lineWidth=1;
-  for(let i=0;i<=4;i++){const y=pad.t+plotH*i/4;c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();c.fillText(String(Math.round(max*(4-i)/4)),2,y+3)}
-  const slot=plotW/7,bw=Math.min(25,slot*.55);values.forEach((v,i)=>{const bh=v/max*plotH,x=pad.l+i*slot+(slot-bw)/2,y=pad.t+plotH-bh;c.fillStyle=accent;c.beginPath();c.roundRect(x,y,bw,Math.max(2,bh),4);c.fill();c.fillStyle=muted;c.textAlign='center';c.fillText(labels[i],x+bw/2,h-8);if(v){c.fillStyle=textColor;c.fillText(String(v),x+bw/2,Math.max(9,y-5))}});
+ const range=$('historyRange')?.value||'30',end=dateObj(today()),start=new Date(end);if(range!=='all')start.setDate(start.getDate()-Number(range)+1);else{const keys=allCompletionDays();if(keys.length){const earliest=dateObj(keys[0]);start.setTime(Math.min(earliest.getTime(),...tasks.map(t=>dateObj((t.created||today()).slice(0,10)).getTime())))}else start.setDate(start.getDate()-29)}
+ const daysSpan=Math.max(1,Math.floor((end-start)/86400000)+1);
+ let buckets=[];
+ if(daysSpan<=45){for(let i=0;i<daysSpan;i++){const d=new Date(start);d.setDate(d.getDate()+i);const k=dateKey(d);buckets.push({label:d.toLocaleDateString(undefined,{month:'numeric',day:'numeric'}),value:dayCount(k)})}}
+ else if(daysSpan<=120){for(let i=0;i<daysSpan;i+=7){const d=new Date(start);d.setDate(d.getDate()+i);let v=0;for(let j=0;j<7&&i+j<daysSpan;j++){const x=new Date(d);x.setDate(x.getDate()+j);v+=dayCount(dateKey(x))}buckets.push({label:d.toLocaleDateString(undefined,{month:'short',day:'numeric'}),value:v})}}
+ else{let d=new Date(start.getFullYear(),start.getMonth(),1),last=new Date(end.getFullYear(),end.getMonth(),1);while(d<=last){const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;let v=0;Object.keys(completions).forEach(day=>{if(day.startsWith(k))v+=dayCount(day)});buckets.push({label:d.toLocaleDateString(undefined,{month:'short',year:'2-digit'}),value:v});d.setMonth(d.getMonth()+1)}if(buckets.length>24)buckets=buckets.slice(-24)}
+ $('trendSubtitle').textContent=range==='all'?'All recorded completions, grouped by month':`Completions in the selected ${range==='365'?'12-month':range+'-day'} period`;
+ // Historical activity bar chart, adapt label density to available width.
+ {const {c,w,h}=setup(activity),pad={l:27,r:8,t:12,b:30},vals=buckets.map(x=>x.value),max=Math.max(4,...vals),plotH=h-pad.t-pad.b,plotW=w-pad.l-pad.r;c.font='10px system-ui';c.strokeStyle=line;c.fillStyle=muted;c.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=pad.t+plotH*i/4;c.beginPath();c.moveTo(pad.l,y);c.lineTo(w-pad.r,y);c.stroke();c.textAlign='left';c.fillText(String(Math.round(max*(4-i)/4)),2,y+3)}
+  const slot=plotW/Math.max(1,buckets.length),bw=Math.max(2,Math.min(24,slot*.65)),step=Math.max(1,Math.ceil(buckets.length/8));
+  buckets.forEach((b,i)=>{const bh=b.value/max*plotH,x=pad.l+i*slot+(slot-bw)/2,y=pad.t+plotH-bh;c.fillStyle=accent;c.beginPath();c.roundRect(x,y,bw,Math.max(2,bh),3);c.fill();if(i%step===0||i===buckets.length-1){c.fillStyle=muted;c.textAlign='center';c.fillText(b.label,x+bw/2,h-8)}});
  }
  // Schedule doughnut.
- {const {c,w,h}=setup(mix),types=['daily','specific','every','once'],labels=['Daily','Weekdays','Every X days','One time'],counts=types.map(t=>tasks.filter(x=>x.type===t).length),total=counts.reduce((a,b)=>a+b,0),colors=[accent,green,'#e5a84b','#8b9bb4'];const cx=Math.min(w*.38,105),cy=91,r=66,inner=42;
-  let angle=-Math.PI/2;c.lineWidth=r-inner;c.lineCap='butt';
-  if(!total){c.strokeStyle=line;c.beginPath();c.arc(cx,cy,(r+inner)/2,0,Math.PI*2);c.stroke()}
-  else counts.forEach((v,i)=>{if(!v)return;const next=angle+v/total*Math.PI*2;c.strokeStyle=colors[i];c.beginPath();c.arc(cx,cy,(r+inner)/2,angle,next);c.stroke();angle=next});
+ {const {c,w,h}=setup(mix),types=['daily','specific','every','once'],labels=['Daily','Weekdays','Every X days','One time'],counts=types.map(t=>tasks.filter(x=>x.type===t).length),total=counts.reduce((a,b)=>a+b,0),colors=[accent,green,'#e5a84b','#8b9bb4'];const cx=Math.min(w*.38,105),cy=91,r=66,inner=42;let angle=-Math.PI/2;c.lineWidth=r-inner;c.lineCap='butt';
+  if(!total){c.strokeStyle=line;c.beginPath();c.arc(cx,cy,(r+inner)/2,0,Math.PI*2);c.stroke()}else counts.forEach((v,i)=>{if(!v)return;const next=angle+v/total*Math.PI*2;c.strokeStyle=colors[i];c.beginPath();c.arc(cx,cy,(r+inner)/2,angle,next);c.stroke();angle=next});
   c.fillStyle=textColor;c.textAlign='center';c.font='700 21px system-ui';c.fillText(String(total),cx,cy+4);c.font='10px system-ui';c.fillStyle=muted;c.fillText('tasks',cx,cy+19);
   $('scheduleLegend').innerHTML=labels.map((l,i)=>`<span><i class="legend-dot" style="background:${colors[i]}"></i>${l} ${counts[i]}</span>`).join('');
  }
+ // Rolling 12-month heatmap.
+ {const host=$('activityHeatmap');if(host){const endDay=dateObj(today());endDay.setDate(endDay.getDate()-363);endDay.setDate(endDay.getDate()-endDay.getDay());let cells='';for(let i=0;i<371;i++){const d=new Date(endDay);d.setDate(d.getDate()+i);if(d>dateObj(today()))break;const k=dateKey(d),n=dayCount(k),shade=n===0?'var(--panel2)':n===1?'#c9c5ff':n<=3?'#938cff':'var(--accent)';cells+=`<div class="heat-cell" title="${k}: ${n} completed" aria-label="${k}: ${n} completed" style="background:${shade}"></div>`}host.innerHTML=cells}}
 }
 const bulkNames=$('bulkNames');
 bulkNames.addEventListener('input',()=>{const n=bulkNames.value.split('\n').map(x=>x.trim()).filter(Boolean).length;$('bulkCount').textContent=`${n} task${n===1?'':'s'} ready to add`});
 $('bulkRepeat').addEventListener('change',()=>{$('bulkInterval').style.display=$('bulkRepeat').value==='every'?'block':'none'});
 $('bulkAdd').onclick=()=>{const names=[...new Set(bulkNames.value.split('\n').map(x=>x.trim()).filter(Boolean))];if(!names.length){toast('Enter at least one task name');return}const type=$('bulkRepeat').value;const extra={};if(type==='every'){extra.interval=Math.max(2,Math.min(365,Number($('bulkInterval').value)||2));extra.startDate=today()}if(type==='specific'){extra.weekdays=[1,2,3,4,5];}if(type==='once')extra.dueDate=today();const stamp=new Date().toISOString();names.forEach(name=>tasks.push({id:crypto.randomUUID(),name,type,category:'',created:stamp,...extra}));save();bulkNames.value='';$('bulkCount').textContent='0 tasks ready to add';toast(`${names.length} task${names.length===1?'':'s'} added`)};
 const originalRender=render;
-render=function(){originalRender();drawCharts()};
+render=function(){originalRender();renderLifetime();drawCharts()};
+$('historyRange').addEventListener('change',drawCharts);
 window.addEventListener('resize',()=>drawCharts());
 render();
 </script>
